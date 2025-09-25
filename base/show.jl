@@ -585,7 +585,12 @@ modulesof!(s::Set{Module}, x::TypeVar) = modulesof!(s, x.ub)
 function modulesof!(s::Set{Module}, x::Type)
     x = unwrap_unionall(x)
     if x isa DataType
-        push!(s, parentmodule(x))
+        pm = parentmodule(x)
+        bm = bindingmodule(Main, x)
+        push!(s, pm)
+        if bm !=== pm
+            push!(s, bm)
+        end
     elseif x isa Union
         modulesof!(s, x.a)
         modulesof!(s, x.b)
